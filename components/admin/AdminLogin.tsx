@@ -132,18 +132,15 @@ export function AdminLogin({
         </form>
 
         {usingDefaultPassword ? (
-          <div className="mt-6 rounded-xl border border-ink/10 bg-surface p-3.5 text-xs leading-relaxed text-muted">
-            <p className="font-semibold text-ink">Mode Default Lokal</p>
+          <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-950">
+            <p className="font-semibold">ADMIN_PASSWORD Belum Diatur</p>
             <p className="mt-1">
-              Kata sandi awal:{" "}
+              Tambahkan{" "}
               <code className="rounded bg-white px-1.5 py-0.5 font-mono text-ink">
-                kalera2025
-              </code>
-              . Untuk menggantinya, tambahkan{" "}
-              <code className="rounded bg-white px-1 py-0.5 font-mono text-ink">
-                ADMIN_PASSWORD=sandibaru
+                ADMIN_PASSWORD=sandi_kuat_anda
               </code>{" "}
-              di file <code className="font-mono">.env.local</code>.
+              di file <code className="font-mono">.env.local</code> (lokal) atau
+              Environment Variables hosting, lalu restart server agar bisa login.
             </p>
           </div>
         ) : null}

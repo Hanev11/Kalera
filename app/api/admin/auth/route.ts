@@ -20,6 +20,16 @@ export async function POST(request: Request) {
     const body = (await request.json()) as { password?: string };
     const password = typeof body.password === "string" ? body.password : "";
 
+    if (isUsingDefaultPassword()) {
+      return NextResponse.json(
+        {
+          error:
+            "ADMIN_PASSWORD belum diatur. Silakan buat file .env.local (atau set Environment Variable di hosting) lalu restart server.",
+        },
+        { status: 503 }
+      );
+    }
+
     if (!verifyAdminPassword(password)) {
       return NextResponse.json(
         { error: "Kata sandi salah. Silakan coba lagi." },

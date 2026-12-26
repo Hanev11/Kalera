@@ -2,26 +2,43 @@ import crypto from "crypto";
 import { cookies } from "next/headers";
 
 export const ADMIN_COOKIE_NAME = "kalera_admin_session";
-const DEFAULT_ADMIN_PASSWORD = "kalera2025";
 
-function getAdminPassword(): string {
-  return process.env.ADMIN_PASSWORD?.trim() || DEFAULT_ADMIN_PASSWORD;
+function getAdminPassword(): string | null {
+  const configured = process.env.ADMIN_PASSWORD?.trim();
+  if (configured) return configured;
+
+  // Di produksi wajib mengisi ADMIN_PASSWORD melalui Environment Variables
+  if (process.env.NODE_ENV === "production") {
+    return null;
+  }
+
+  return null;
 }
 
-function getSessionSecret(): string {
-  return (
-    process.env.ADMIN_SESSION_SECRET?.trim() ||
-    `kalera-session-${getAdminPassword()}`
-  );
+function getSessionSecret(): string | null {
+  const explicitSecret = process.env.ADMIN_SESSION_SECRET?.trim();
+  if (explicitSecret) return explicitSecret;
+
+  const password = getAdminPassword();
+  if (!password) return null;
+
+  return `kalera-session-${password}`;
 }
 
 /**
  * Membuat token sesi bertanda tangan HMAC-SHA256.
  */
 export function createSessionToken(): string {
+  const secret = getSessionSecret();
+  if (!secret) {
+    throw new Error(
+      "ADMIN_PASSWORD belum diatur di Environment Variables / .env.local."
+    );
+  }
+
   const issuedAt = Date.now().toString();
   const signature = crypto
-    .createHmac("sha256", getSessionSecret())
+    .createHmac("sha256", secret)
     .update(issuedAt)
     .digest("hex");
   return `${issuedAt}.${signature}`;
@@ -32,6 +49,9 @@ export function createSessionToken(): string {
  */
 export function verifySessionToken(token: string | undefined): boolean {
   if (!token) return false;
+  const secret = getSessionSecret();
+  if (!secret) return false;
+
   const parts = token.split(".");
   if (parts.length !== 2) return false;
 
@@ -43,7 +63,7 @@ export function verifySessionToken(token: string | undefined): boolean {
   if (Date.now() - issuedMs > sevenDaysMs) return false;
 
   const expectedSig = crypto
-    .createHmac("sha256", getSessionSecret())
+    .createHmac("sha256", secret)
     .update(issuedAt)
     .digest("hex");
 
@@ -56,6 +76,8 @@ export function verifySessionToken(token: string | undefined): boolean {
 
 export function verifyAdminPassword(inputPassword: string): boolean {
   const expected = getAdminPassword();
+  if (!expected) return false;
+
   const a = Buffer.from(inputPassword);
   const b = Buffer.from(expected);
   if (a.length !== b.length) return false;
@@ -69,5 +91,5 @@ export async function isAdminAuthenticated(): Promise<boolean> {
 }
 
 export function isUsingDefaultPassword(): boolean {
-  return !process.env.ADMIN_PASSWORD;
+  return !process.env.ADMIN_PASSWORD?.trim();
 }
