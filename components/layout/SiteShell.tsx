@@ -18,7 +18,7 @@ interface SiteShellProps {
  */
 export function SiteShell({ site, children }: SiteShellProps) {
   const pathname = usePathname();
-  const isAdminRoute = pathname.startsWith("/admin");
+  const isAdminRoute = (pathname ?? "").startsWith("/admin");
 
   if (isAdminRoute) {
     return <>{children}</>;

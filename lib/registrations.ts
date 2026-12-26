@@ -143,13 +143,19 @@ async function persistLocalRegistrations(
 
 /**
  * Membaca seluruh data registrasi dari Supabase (jika dikonfigurasi) atau file lokal.
+ * Dibungkus try/catch agar halaman publik tidak crash jika Supabase belum siap.
  */
 export async function getAllRegistrations(): Promise<EventRegistration[]> {
   if (isSupabaseConfigured()) {
-    const rows = await supabaseRest<SupabaseRegistrationRow[]>(
-      "event_registrations?select=*&order=created_at.desc"
-    );
-    return Array.isArray(rows) ? rows.map(fromSupabaseRow) : [];
+    try {
+      const rows = await supabaseRest<SupabaseRegistrationRow[]>(
+        "event_registrations?select=*&order=created_at.desc"
+      );
+      return Array.isArray(rows) ? rows.map(fromSupabaseRow) : [];
+    } catch (error) {
+      console.error("Gagal membaca event_registrations dari Supabase:", error);
+      return [];
+    }
   }
   return readLocalRegistrations();
 }
@@ -194,11 +200,16 @@ export async function getRegistrationByCode(
   const normalized = code.trim().toUpperCase();
 
   if (isSupabaseConfigured()) {
-    const encoded = encodeURIComponent(normalized);
-    const rows = await supabaseRest<SupabaseRegistrationRow[]>(
-      `event_registrations?ticket_code=eq.${encoded}&select=*&limit=1`
-    );
-    return rows?.[0] ? fromSupabaseRow(rows[0]) : undefined;
+    try {
+      const encoded = encodeURIComponent(normalized);
+      const rows = await supabaseRest<SupabaseRegistrationRow[]>(
+        `event_registrations?ticket_code=eq.${encoded}&select=*&limit=1`
+      );
+      return rows?.[0] ? fromSupabaseRow(rows[0]) : undefined;
+    } catch (error) {
+      console.error("Gagal membaca tiket dari Supabase:", error);
+      return undefined;
+    }
   }
 
   const list = await readLocalRegistrations();

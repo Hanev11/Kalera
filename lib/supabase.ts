@@ -30,7 +30,11 @@ function buildAuthHeaders(serviceKey: string): Record<string, string> {
 
 export function isSupabaseConfigured(): boolean {
   const { url, serviceKey } = getSupabaseConfig();
-  return Boolean(url && serviceKey);
+  return Boolean(
+    url &&
+      (url.startsWith("https://") || url.startsWith("http://")) &&
+      serviceKey
+  );
 }
 
 export async function supabaseRest<T>(

@@ -73,7 +73,7 @@ export default async function HomePage() {
     <>
       {data.homeLayout
         .filter((section) => section.enabled)
-        .map((section) => sectionRenderers[section.id]())}
+        .map((section) => sectionRenderers[section.id]?.())}
     </>
   );
 }
