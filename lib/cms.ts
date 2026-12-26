@@ -1,0 +1,429 @@
+import { promises as fs } from "fs";
+import path from "path";
+import { defaultCatalog } from "@/data/catalog";
+import { events as defaultEvents } from "@/data/events";
+import { services as defaultServices } from "@/data/services";
+import { siteConfig as defaultSite } from "@/data/site";
+import { testimonials as defaultTestimonials } from "@/data/testimonials";
+import type {
+  CmsData,
+  CmsEventItem,
+  CmsUpcomingEvent,
+  HomeSectionConfig,
+} from "./cms-types";
+import { slugify } from "./utils";
+
+const CMS_FILE_PATH = path.join(process.cwd(), "data", "cms-data.json");
+
+export const defaultHomeLayout: HomeSectionConfig[] = [
+  {
+    id: "hero",
+    label: "Hero Utama",
+    description: "Judul besar, subjudul, tombol CTA, dan kolase foto (jika diisi).",
+    enabled: true,
+  },
+  {
+    id: "stats",
+    label: "Sorotan Angka",
+    description: "3 angka ringkasan kesiapan & komitmen Kalera Production.",
+    enabled: true,
+  },
+  {
+    id: "about",
+    label: "Tentang Kami",
+    description: "Profil singkat brand dan foto tim (jika diunggah).",
+    enabled: true,
+  },
+  {
+    id: "catalog",
+    label: "Preview Katalog Paket",
+    description: "Daftar paket layanan utama beserta tombol permintaan RAB.",
+    enabled: true,
+  },
+  {
+    id: "upcoming",
+    label: "Event yang Akan Diselenggarakan",
+    description: "Agenda event mendatang beserta akses pendaftaran QR.",
+    enabled: true,
+  },
+  {
+    id: "services",
+    label: "6 Layanan Utama",
+    description: "Grid 6 cakupan layanan event organizer & produksi.",
+    enabled: true,
+  },
+  {
+    id: "portfolio",
+    label: "Preview Portofolio",
+    description: "Arsip event selesai (tampil rapi meski masih 0 event).",
+    enabled: true,
+  },
+  {
+    id: "whyUs",
+    label: "Kenapa Kalera",
+    description: "6 poin keunggulan kerja tim Kalera Production.",
+    enabled: true,
+  },
+  {
+    id: "process",
+    label: "Alur Kerja",
+    description: "4 langkah proses kerja dari diskusi awal hingga laporan.",
+    enabled: true,
+  },
+  {
+    id: "testimonials",
+    label: "Testimoni Klien",
+    description: "Otomatis tampil jika sudah ada minimal 1 testimoni.",
+    enabled: true,
+  },
+  {
+    id: "cta",
+    label: "Blok CTA Penutup",
+    description: "Kartu ajakan konsultasi berlatar hijau emerald & emas.",
+    enabled: true,
+  },
+];
+
+function normalizeHomeLayout(
+  saved: HomeSectionConfig[] | undefined
+): HomeSectionConfig[] {
+  if (!Array.isArray(saved) || saved.length === 0) {
+    return defaultHomeLayout.map((s) => ({ ...s }));
+  }
+
+  const defaultMap = new Map(defaultHomeLayout.map((s) => [s.id, s]));
+  const result: HomeSectionConfig[] = [];
+  const seen = new Set<string>();
+
+  for (const item of saved) {
+    const def = defaultMap.get(item.id);
+    if (!def || seen.has(item.id)) continue;
+    seen.add(item.id);
+    result.push({
+      ...def,
+      enabled: Boolean(item.enabled),
+    });
+  }
+
+  for (const def of defaultHomeLayout) {
+    if (!seen.has(def.id)) {
+      result.push({ ...def });
+    }
+  }
+
+  return result;
+}
+
+export const defaultUpcomingEvents: CmsUpcomingEvent[] = [
+  {
+    id: "kalera-wellness-yoga-release",
+    slug: "kalera-wellness-yoga-release",
+    judul: "Kalera Wellness Session — Yoga & Emotional Release",
+    kategori: "Wellness & Mindfulness",
+    status: "Pendaftaran Dibuka",
+    tanggal: "Segera Diumumkan (Edit di /admin)",
+    waktu: "07.00 – 10.30 WIB",
+    lokasi: "Madiun / Surabaya, Jawa Timur (Edit di /admin)",
+    deskripsi:
+      "Sesi pagi yang tenang untuk melepaskan penat melalui mindful yoga flow, breathwork, dan sesi emotional release bersama instruktur berpengalaman dalam suasana hangat dan intim.",
+    ctaLabel: "Daftar & Pilih Paket",
+    ctaUrl: "",
+    tone: "accent",
+    posterLabel: "Poster — Kalera Wellness Yoga & Release",
+    posterImageUrl: "",
+    registrasiAktif: true,
+    instruksiPembayaran:
+      "Transfer ke rekening resmi Kalera Production (ubah nomor rekening / QRIS ini di /admin → Event Mendatang), lalu kirim bukti transfer via tombol WhatsApp di bawah.",
+    paketTiket: [
+      {
+        id: "pkg-wellness-reguler",
+        nama: "Reguler Pass — Mindful Flow",
+        harga: 0,
+        kuota: 40,
+        deskripsi:
+          "Akses penuh sesi Yoga & Release (bawa matras pribadi). Harga dapat diperbarui di /admin saat sudah konfirmasi.",
+        fasilitas: [
+          "Sesi Yoga & Breathwork bersama instruktur",
+          "Sesi Emotional Release & relaksasi penutup",
+          "Air mineral & refreshment ringan",
+          "E-Ticket QR Code untuk check-in cepat",
+        ],
+      },
+      {
+        id: "pkg-wellness-allin",
+        nama: "All-In Pass — Comfort & Refresh",
+        harga: 0,
+        kuota: 25,
+        deskripsi:
+          "Pengalaman lengkap tanpa ribet—matras disediakan di lokasi lengkap dengan healthy drink & wellness kit.",
+        fasilitas: [
+          "Seluruh manfaat Reguler Pass",
+          "Peminjaman matras yoga + handuk kecil",
+          "Healthy drink / cold-pressed juice & light snack",
+          "Dokumentasi foto personal & grup",
+        ],
+        unggulan: true,
+      },
+      {
+        id: "pkg-wellness-bestie",
+        nama: "Bestie / Couple Pass (Untuk 2 Orang)",
+        harga: 0,
+        kuota: 15,
+        posisiPerTiket: 2,
+        deskripsi:
+          "Paket hemat berdua bersama teman atau pasangan untuk menikmati sesi pemulihan pagi bersama.",
+        fasilitas: [
+          "Berlaku untuk 2 peserta dalam 1 kode QR check-in",
+          "Akses penuh seluruh rangkaian Yoga & Release",
+          "Healthy drink untuk 2 orang",
+          "Pilih langsung 2 posisi matras bersebelahan",
+        ],
+      },
+    ],
+    denahAktif: true,
+    denahLabelDepan: "Area Instruktur & Panggung",
+    denahLabelUnit: "Matras",
+    denahBaris: [
+      {
+        id: "row-a",
+        label: "A",
+        jumlahKursi: 8,
+        packageId: "pkg-wellness-allin",
+        zonaLabel: "Zona Depan — All-In Pass",
+      },
+      {
+        id: "row-b",
+        label: "B",
+        jumlahKursi: 8,
+        packageId: "pkg-wellness-reguler",
+        zonaLabel: "Zona Tengah — Reguler Pass",
+      },
+      {
+        id: "row-c",
+        label: "C",
+        jumlahKursi: 8,
+        packageId: "pkg-wellness-reguler",
+        zonaLabel: "Zona Tengah — Reguler Pass",
+      },
+      {
+        id: "row-d",
+        label: "D",
+        jumlahKursi: 8,
+        packageId: "pkg-wellness-bestie",
+        zonaLabel: "Zona Couple — Bestie Pass",
+      },
+    ],
+  },
+];
+
+function normalizeUpcomingEvents(
+  items: Array<Partial<CmsUpcomingEvent>> | undefined
+): CmsUpcomingEvent[] {
+  if (!Array.isArray(items)) return defaultUpcomingEvents;
+
+  const usedSlugs = new Set<string>();
+  return items.map((item, idx) => {
+    const baseSlug = slugify(
+      item.slug || item.judul || `event-mendatang-${idx + 1}`,
+      `event-${idx + 1}`
+    );
+    let uniqueSlug = baseSlug;
+    let counter = 2;
+    while (usedSlugs.has(uniqueSlug)) {
+      uniqueSlug = `${baseSlug}-${counter++}`;
+    }
+    usedSlugs.add(uniqueSlug);
+
+    return {
+      id: item.id || `upcoming-${idx + 1}`,
+      slug: uniqueSlug,
+      judul: item.judul || `Event Mendatang ${idx + 1}`,
+      kategori: item.kategori || "Event",
+      status: item.status || "Segera Hadir",
+      tanggal: item.tanggal || "Segera Diumumkan",
+      waktu: item.waktu || "",
+      lokasi: item.lokasi || "Jawa Timur",
+      deskripsi: item.deskripsi || "",
+      ctaLabel: item.ctaLabel || "Daftar & Pilih Paket",
+      ctaUrl: item.ctaUrl || "",
+      tone: item.tone || "accent",
+      posterLabel: item.posterLabel || `Poster — ${item.judul || "Event"}`,
+      posterImageUrl: item.posterImageUrl || "",
+      registrasiAktif: Boolean(item.registrasiAktif),
+      instruksiPembayaran:
+        item.instruksiPembayaran ||
+        "Silakan konfirmasi pembayaran melalui tombol WhatsApp setelah mendaftar.",
+      paketTiket: Array.isArray(item.paketTiket) ? item.paketTiket : [],
+      denahAktif: Boolean(item.denahAktif),
+      denahLabelDepan: item.denahLabelDepan || "Area Instruktur / Panggung",
+      denahLabelUnit: item.denahLabelUnit || "Matras",
+      denahBaris: Array.isArray(item.denahBaris) ? item.denahBaris : [],
+    };
+  });
+}
+
+/**
+ * Membangun data default CMS Kalera Production (mulai bersih dari 0 portofolio).
+ */
+export function getDefaultCmsData(): CmsData {
+  return {
+    updatedAt: new Date().toISOString(),
+    site: {
+      namaPerusahaan: defaultSite.namaPerusahaan,
+      namaSingkat: defaultSite.namaSingkat,
+      logoUrl: "",
+      tagline: defaultSite.tagline,
+      deskripsi: defaultSite.deskripsi,
+      url: defaultSite.url,
+      heroHeadingLine1: "Mewujudkan Event",
+      heroHeadingAccent: "yang Berkesan",
+      heroSubtitle:
+        "Kalera Production merancang dan mengeksekusi acara perusahaan, seminar, wellness, hingga festival dengan standar produksi rapi dan perhatian penuh pada detail.",
+      heroImages: [
+        {
+          id: "hero-1",
+          label: "Visual Konsep — Wellness & Yoga Session",
+          sublabel: "Upload foto highlight melalui /admin",
+          tone: "accent",
+          imageUrl: "",
+        },
+        {
+          id: "hero-2",
+          label: "Visual Konsep — Seminar & Talkshow",
+          sublabel: "Tata Panggung & Audio-Visual",
+          tone: "ink",
+          imageUrl: "",
+        },
+        {
+          id: "hero-3",
+          label: "Visual Konsep — Festival & Bazar",
+          sublabel: "Zonasi Tenant & Pengalaman Publik",
+          tone: "sand",
+          imageUrl: "",
+        },
+        {
+          id: "hero-4",
+          label: "Tim Produksi Kalera Production",
+          sublabel: "Perencanaan, Koordinasi & Show Management",
+          tone: "sand",
+          imageUrl: "",
+        },
+      ],
+      aboutTitle:
+        "Dedikasi penuh dari tahap konsep hingga panggung selesai.",
+      aboutParagraph1:
+        "Kalera Production hadir dengan keyakinan bahwa sebuah acara tidak harus rumit untuk terasa berkesan. Kami memulai setiap kolaborasi dengan mendengarkan kebutuhan Anda secara utuh, menyusun rencana yang realistis, dan mengeksekusinya secara disiplin.",
+      aboutParagraph2:
+        "Baik untuk event wellness seperti yoga & release, corporate gathering, seminar, maupun festival & bazar—tim inti Kalera Production siap mendampingi langsung dari perencanaan awal hingga evaluasi pasca-acara.",
+      aboutImageLabel: "Tim Operasional Kalera Production",
+      aboutImageSublabel:
+        "Upload foto tim atau dokumentasi persiapan melalui halaman /admin",
+      aboutImageUrl: "",
+      kontak: { ...defaultSite.kontak },
+      sosialMedia: defaultSite.sosialMedia.map((item) => ({ ...item })),
+      statistik: defaultSite.statistik.map((item) => ({ ...item })),
+    },
+    homeLayout: defaultHomeLayout.map((item) => ({ ...item })),
+    catalog: defaultCatalog.map((item) => ({
+      ...item,
+      fasilitas: [...item.fasilitas],
+    })),
+    upcomingEvents: normalizeUpcomingEvents(defaultUpcomingEvents),
+    events: defaultEvents.map((event) => ({
+      ...event,
+      coverImageUrl: "",
+      peran: [...event.peran],
+      galeri: event.galeri.map((g) => ({ ...g, imageUrl: "" })),
+    })),
+    services: defaultServices.map((service) => ({ ...service })),
+    testimonials: defaultTestimonials.map((item) => ({ ...item })),
+  };
+}
+
+/**
+ * Membaca data CMS aktif dari data/cms-data.json.
+ */
+export async function getCmsData(): Promise<CmsData> {
+  const defaults = getDefaultCmsData();
+
+  try {
+    const raw = await fs.readFile(CMS_FILE_PATH, "utf-8");
+    const parsed = JSON.parse(raw) as Partial<CmsData>;
+
+    return {
+      updatedAt: parsed.updatedAt ?? defaults.updatedAt,
+      site: {
+        ...defaults.site,
+        ...(parsed.site ?? {}),
+        kontak: {
+          ...defaults.site.kontak,
+          ...(parsed.site?.kontak ?? {}),
+        },
+        heroImages:
+          parsed.site?.heroImages && parsed.site.heroImages.length === 4
+            ? parsed.site.heroImages
+            : defaults.site.heroImages,
+        sosialMedia: parsed.site?.sosialMedia ?? defaults.site.sosialMedia,
+        statistik:
+          parsed.site?.statistik && parsed.site.statistik.length > 0
+            ? parsed.site.statistik
+            : defaults.site.statistik,
+      },
+      homeLayout: normalizeHomeLayout(parsed.homeLayout),
+      catalog: Array.isArray(parsed.catalog)
+        ? parsed.catalog
+        : defaults.catalog,
+      upcomingEvents: normalizeUpcomingEvents(parsed.upcomingEvents),
+      events: Array.isArray(parsed.events) ? parsed.events : defaults.events,
+      services:
+        Array.isArray(parsed.services) && parsed.services.length > 0
+          ? parsed.services
+          : defaults.services,
+      testimonials: Array.isArray(parsed.testimonials)
+        ? parsed.testimonials
+        : defaults.testimonials,
+    };
+  } catch {
+    return defaults;
+  }
+}
+
+/**
+ * Menyimpan perubahan data CMS ke data/cms-data.json.
+ */
+export async function saveCmsData(data: CmsData): Promise<CmsData> {
+  const payload: CmsData = {
+    ...data,
+    homeLayout: normalizeHomeLayout(data.homeLayout),
+    upcomingEvents: normalizeUpcomingEvents(data.upcomingEvents),
+    updatedAt: new Date().toISOString(),
+  };
+
+  await fs.mkdir(path.dirname(CMS_FILE_PATH), { recursive: true });
+  await fs.writeFile(CMS_FILE_PATH, JSON.stringify(payload, null, 2), "utf-8");
+  return payload;
+}
+
+export function findCmsEventBySlug(
+  eventsList: CmsEventItem[],
+  slug: string
+): CmsEventItem | undefined {
+  return eventsList.find((event) => event.slug === slug);
+}
+
+export function findNextCmsEvent(
+  eventsList: CmsEventItem[],
+  currentSlug: string
+): CmsEventItem | undefined {
+  if (eventsList.length === 0) return undefined;
+  const index = eventsList.findIndex((event) => event.slug === currentSlug);
+  const nextIndex = index === -1 ? 0 : (index + 1) % eventsList.length;
+  return eventsList[nextIndex];
+}
+
+export function findUpcomingEventBySlug(
+  upcomingList: CmsUpcomingEvent[],
+  slug: string
+): CmsUpcomingEvent | undefined {
+  return upcomingList.find((event) => event.slug === slug);
+}

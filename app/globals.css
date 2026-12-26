@@ -1,0 +1,71 @@
+@import "tailwindcss";
+@config "../tailwind.config.ts";
+
+@theme inline {
+  --color-surface: #f9f8f3;
+  --color-ink: #0e1f1a;
+  --color-muted: #55625d;
+  --color-sand: #ece9df;
+  --color-accent: #065f46;
+  --color-accent-dark: #044735;
+  --color-gold: #c6a15b;
+  --color-gold-dark: #9e7a38;
+  --color-gold-soft: #f4ecdc;
+  --font-heading: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    background-color: #f9f8f3;
+    color: #0e1f1a;
+  }
+
+  body {
+    background-color: #f9f8f3;
+    color: #0e1f1a;
+    font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+  }
+}
+
+/* Pola titik halus bernuansa emerald & emas untuk Placeholder tanpa gambar eksternal */
+.placeholder-pattern-dots {
+  background-image: radial-gradient(rgba(6, 95, 70, 0.1) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.placeholder-pattern-dots-light {
+  background-image: radial-gradient(rgba(198, 161, 91, 0.24) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Goresan garis emas halus untuk pemisah dan aksen editorial */
+.gold-hairline {
+  background: linear-gradient(
+    90deg,
+    rgba(198, 161, 91, 0) 0%,
+    rgba(198, 161, 91, 0.85) 35%,
+    rgba(226, 200, 143, 0.95) 50%,
+    rgba(198, 161, 91, 0.85) 65%,
+    rgba(198, 161, 91, 0) 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

@@ -1,0 +1,385 @@
+{
+  "updatedAt": "2026-12-25T10:36:38.193Z",
+  "site": {
+    "namaPerusahaan": "Kalera Production",
+    "namaSingkat": "Kalera",
+    "logoUrl": "",
+    "tagline": "Mewujudkan Event yang Berkesan",
+    "deskripsi": "Kalera Production adalah Event Organizer & Production House yang berfokus pada perencanaan rapi, eksekusi terukur, dan perhatian penuh pada setiap detail acara perusahaan, seminar, maupun festival.",
+    "url": "https://kalera.co.id",
+    "heroHeadingLine1": "Mewujudkan Event",
+    "heroHeadingAccent": "yang Berkesan",
+    "heroSubtitle": "Kalera Production merancang dan mengeksekusi acara perusahaan, seminar, hingga festival dengan standar produksi rapi dan perhatian penuh pada detail.",
+    "heroImages": [
+      {
+        "id": "hero-1",
+        "label": "Visual Konsep — Corporate Gathering",
+        "sublabel": "Upload foto highlight melalui /admin",
+        "tone": "accent",
+        "imageUrl": ""
+      },
+      {
+        "id": "hero-2",
+        "label": "Visual Konsep — Seminar & Talkshow",
+        "sublabel": "Tata Panggung & Audio-Visual",
+        "tone": "ink",
+        "imageUrl": ""
+      },
+      {
+        "id": "hero-3",
+        "label": "Visual Konsep — Festival & Bazar",
+        "sublabel": "Zonasi Tenant & Pengalaman Publik",
+        "tone": "sand",
+        "imageUrl": ""
+      },
+      {
+        "id": "hero-4",
+        "label": "Tim Produksi Kalera Production",
+        "sublabel": "Perencanaan, Koordinasi & Show Management",
+        "tone": "sand",
+        "imageUrl": ""
+      }
+    ],
+    "aboutTitle": "Dedikasi penuh dari tahap konsep hingga panggung selesai.",
+    "aboutParagraph1": "Kalera Production hadir dengan keyakinan bahwa sebuah acara tidak harus rumit untuk terasa berkesan. Kami memulai setiap kolaborasi dengan mendengarkan kebutuhan Anda secara utuh, menyusun rencana yang realistis, dan mengeksekusinya secara disiplin.",
+    "aboutParagraph2": "Baik untuk corporate gathering, seminar, festival & bazar, maupun produksi panggung—tim inti Kalera Production siap mendampingi langsung dari perencanaan awal, pengadaan teknis, hingga evaluasi pasca-acara.",
+    "aboutImageLabel": "Tim Operasional Kalera Production",
+    "aboutImageSublabel": "Upload foto tim atau dokumentasi persiapan melalui halaman /admin",
+    "aboutImageUrl": "",
+    "kontak": {
+      "whatsappNumber": "6281200001234",
+      "whatsappDisplay": "+62 812-0000-1234",
+      "whatsappDefaultMessage": "Halo Tim Kalera Production, saya ingin berdiskusi mengenai rencana event kami.",
+      "email": "halo@kalera.co.id",
+      "alamat": "Jawa Timur, Indonesia — Melayani Area Madiun, Surabaya",
+      "jamOperasional": "Senin – Jumat, 09.00 – 18.00 WIB"
+    },
+    "sosialMedia": [
+      {
+        "label": "Instagram",
+        "href": "https://instagram.com"
+      },
+      {
+        "label": "LinkedIn",
+        "href": "https://linkedin.com"
+      },
+      {
+        "label": "TikTok",
+        "href": "https://tiktok.com"
+      }
+    ],
+    "statistik": [
+      {
+        "nilai": 6,
+        "suffix": "",
+        "label": "Layanan Terpadu",
+        "keterangan": "Mencakup konsep acara, manajemen lapangan, hingga produksi panggung & audio-visual."
+      },
+      {
+        "nilai": 100,
+        "suffix": "%",
+        "label": "Fokus Tim Inti",
+        "keterangan": "Setiap proyek ditangani langsung oleh tim inti Kalera Production dengan dedikasi penuh."
+      },
+      {
+        "nilai": 24,
+        "suffix": " Jam",
+        "label": "Respons Penawaran",
+        "keterangan": "Komunikasi cepat dan penyusunan rancangan konsep serta RAB awal secara transparan."
+      }
+    ]
+  },
+  "homeLayout": [
+    {
+      "id": "hero",
+      "label": "Hero Utama",
+      "description": "Judul besar, subjudul, tombol CTA, dan kolase foto (jika diisi).",
+      "enabled": true
+    },
+    {
+      "id": "stats",
+      "label": "Sorotan Angka",
+      "description": "3 angka ringkasan kesiapan & komitmen Kalera Production.",
+      "enabled": true
+    },
+    {
+      "id": "about",
+      "label": "Tentang Kami",
+      "description": "Profil singkat brand dan foto tim (jika diunggah).",
+      "enabled": true
+    },
+    {
+      "id": "catalog",
+      "label": "Preview Katalog Paket",
+      "description": "Daftar paket layanan utama beserta tombol permintaan RAB.",
+      "enabled": true
+    },
+    {
+      "id": "upcoming",
+      "label": "Event yang Akan Diselenggarakan",
+      "description": "Agenda event mendatang beserta akses pendaftaran QR.",
+      "enabled": true
+    },
+    {
+      "id": "services",
+      "label": "6 Layanan Utama",
+      "description": "Grid 6 cakupan layanan event organizer & produksi.",
+      "enabled": true
+    },
+    {
+      "id": "portfolio",
+      "label": "Preview Portofolio",
+      "description": "Arsip event selesai (tampil rapi meski masih 0 event).",
+      "enabled": true
+    },
+    {
+      "id": "whyUs",
+      "label": "Kenapa Kalera",
+      "description": "6 poin keunggulan kerja tim Kalera Production.",
+      "enabled": true
+    },
+    {
+      "id": "process",
+      "label": "Alur Kerja",
+      "description": "4 langkah proses kerja dari diskusi awal hingga laporan.",
+      "enabled": true
+    },
+    {
+      "id": "testimonials",
+      "label": "Testimoni Klien",
+      "description": "Otomatis tampil jika sudah ada minimal 1 testimoni.",
+      "enabled": true
+    },
+    {
+      "id": "cta",
+      "label": "Blok CTA Penutup",
+      "description": "Kartu ajakan konsultasi berlatar hijau emerald & emas.",
+      "enabled": true
+    }
+  ],
+  "catalog": [
+    {
+      "id": "paket-corporate-gathering",
+      "judul": "Paket Corporate Gathering & Outing",
+      "kategori": "Corporate",
+      "kapasitas": "50 – 300+ Peserta",
+      "estimasiHarga": "",
+      "deskripsi": "Pengelolaan menyeluruh untuk acara internal perusahaan, gala dinner, town hall, maupun corporate outing agar tim semakin solid.",
+      "fasilitas": [
+        "Perancangan konsep tema & rundown lengkap",
+        "Koordinasi venue, tata ruang, dan konsumsi",
+        "MC profesional, games/team building & hiburan",
+        "Sound system, lighting dasar, dan dokumentasi foto-video"
+      ],
+      "tone": "accent",
+      "imageLabel": "Visual Katalog — Corporate Gathering",
+      "imageUrl": "",
+      "unggulan": true
+    },
+    {
+      "id": "paket-seminar-workshop",
+      "judul": "Paket Seminar, Talkshow & Workshop",
+      "kategori": "Seminar & Workshop",
+      "kapasitas": "50 – 500 Peserta",
+      "estimasiHarga": "",
+      "deskripsi": "Solusi penyelenggaraan acara edukasi, diskusi panel, dan pelatihan dengan sistem registrasi tertib serta dukungan audio-visual jernih.",
+      "fasilitas": [
+        "Sistem registrasi peserta & meja penerima tamu",
+        "Koordinasi pembicara, moderator, dan slide materi",
+        "Backdrop panggung, proyektor/LED, dan tata suara ruangan",
+        "Tim timekeeper, liaison officer & dokumentasi acara"
+      ],
+      "tone": "ink",
+      "imageLabel": "Visual Katalog — Seminar & Workshop",
+      "imageUrl": ""
+    },
+    {
+      "id": "paket-festival-bazar",
+      "judul": "Paket Festival, Bazar & Open Tenant",
+      "kategori": "Festival & Bazar",
+      "kapasitas": "20 – 100+ Tenant",
+      "estimasiHarga": "",
+      "deskripsi": "Manajemen acara ruang publik, pop-up market, dan bazar komunitas mulai dari pemetaan layout tenant hingga pengendalian panggung hiburan.",
+      "fasilitas": [
+        "Master layout zonasi tenant, jalur pengunjung & signage",
+        "Koordinasi pendaftaran tenant, loading-in/out & kelistrikan",
+        "Panggung hiburan, MC, dan jadwal aktivitas pengunjung",
+        "Pengawasan operasional lapangan, keamanan & kebersihan"
+      ],
+      "tone": "sand",
+      "imageLabel": "Visual Katalog — Festival & Bazar",
+      "imageUrl": "",
+      "unggulan": true
+    },
+    {
+      "id": "paket-stage-production",
+      "judul": "Paket Event Production & Stage Management",
+      "kategori": "Produksi & Stage",
+      "kapasitas": "Skala Fleksibel",
+      "estimasiHarga": "",
+      "deskripsi": "Layanan khusus produksi teknis panggung, tata suara, pencahayaan, LED/backdrop, serta tim show director untuk kelancaran hari H.",
+      "fasilitas": [
+        "Desain layout panggung, rigging, dan backdrop/LED",
+        "Paket sound system & pencahayaan panggung profesional",
+        "Technical rehearsal & show calling terstruktur",
+        "Kru teknis standby penuh sejak loading hingga selesai"
+      ],
+      "tone": "ink",
+      "imageLabel": "Visual Katalog — Produksi Panggung & AV",
+      "imageUrl": ""
+    }
+  ],
+  "upcomingEvents": [
+    {
+      "id": "kalera-wellness-yoga-release",
+      "slug": "kalera-wellness-yoga-release",
+      "judul": "Kalera Wellness Session — Yoga & Emotional Release",
+      "kategori": "Wellness & Mindfulness",
+      "status": "Pendaftaran Dibuka",
+      "tanggal": "31 Januari 2027",
+      "waktu": "07.30 – 12.00 WIB",
+      "lokasi": "Grand Marcure, Madiun, Jawa Timur",
+      "deskripsi": "Sesi pagi yang tenang untuk melepaskan penat melalui mindful yoga flow, breathwork, dan sesi emotional release bersama instruktur berpengalaman dalam suasana hangat dan intim.",
+      "ctaLabel": "Daftar & Pilih Paket",
+      "ctaUrl": "",
+      "tone": "accent",
+      "posterLabel": "Poster — Kalera Wellness Yoga & Release",
+      "posterImageUrl": "",
+      "registrasiAktif": true,
+      "instruksiPembayaran": "Transfer ke rekening resmi Kalera Production (ubah nomor rekening / QRIS ini di /admin → Event Mendatang), lalu kirim bukti transfer via tombol WhatsApp di bawah.",
+      "paketTiket": [
+        {
+          "id": "pkg-wellness-reguler",
+          "nama": "FIRST BLOOM — Early Bird",
+          "harga": 275000,
+          "kuota": 40,
+          "deskripsi": "Akses penuh sesi Yoga & Release (bawa matras pribadi). Harga dapat diperbarui di /admin saat sudah konfirmasi.",
+          "fasilitas": [
+            "Sesi Yoga & Breathwork bersama instruktur",
+            "Sesi Emotional Release & relaksasi penutup",
+            "Air mineral & refreshment ringan",
+            "E-Ticket QR Code untuk check-in cepat"
+          ]
+        },
+        {
+          "id": "pkg-wellness-allin",
+          "nama": "BESTIE PASS — First Bloom",
+          "harga": 530000,
+          "kuota": 25,
+          "posisiPerTiket": 2,
+          "deskripsi": "Pengalaman lengkap tanpa ribet—matras disediakan di lokasi lengkap dengan healthy drink & wellness kit.",
+          "fasilitas": [
+            "Seluruh manfaat Reguler Pass",
+            "Peminjaman matras yoga + handuk kecil",
+            "Healthy drink / cold-pressed juice & light snack",
+            "Dokumentasi foto personal & grup"
+          ],
+          "unggulan": true
+        },
+        {
+          "id": "pkg-wellness-bestie",
+          "nama": "BLOOM CIRCLE — Regular",
+          "harga": 300000,
+          "kuota": 15,
+          "deskripsi": "Paket hemat berdua bersama teman atau pasangan untuk menikmati sesi pemulihan pagi bersama.",
+          "fasilitas": [
+            "Berlaku untuk 2 peserta dalam 1 kode QR check-in",
+            "Akses penuh seluruh rangkaian Yoga & Release",
+            "Healthy drink untuk 2 orang",
+            "Prioritas posisi matras bersebelahan"
+          ]
+        },
+        {
+          "id": "pkg-1798194949199",
+          "nama": "BESTIE PASS — Bloom Circle",
+          "harga": 580000,
+          "kuota": 30,
+          "posisiPerTiket": 2,
+          "deskripsi": "Deskripsi singkat paket tiket.",
+          "fasilitas": [
+            "Akses penuh sesi acara"
+          ]
+        }
+      ],
+      "denahAktif": true,
+      "denahLabelDepan": "Area Instruktur & Panggung",
+      "denahLabelUnit": "Matras",
+      "denahBaris": [
+        {
+          "id": "row-a",
+          "label": "A",
+          "jumlahKursi": 8,
+          "packageId": "pkg-wellness-allin",
+          "zonaLabel": "Baris Depan — Bestie Pass First Bloom"
+        },
+        {
+          "id": "row-b",
+          "label": "B",
+          "jumlahKursi": 8,
+          "packageId": "pkg-wellness-reguler",
+          "zonaLabel": "Zona First Bloom — Early Bird"
+        },
+        {
+          "id": "row-c",
+          "label": "C",
+          "jumlahKursi": 8,
+          "packageId": "pkg-wellness-bestie",
+          "zonaLabel": "Zona Bloom Circle — Regular"
+        },
+        {
+          "id": "row-d",
+          "label": "D",
+          "jumlahKursi": 8,
+          "packageId": "pkg-1798194949199",
+          "zonaLabel": "Zona Bestie Pass — Bloom Circle"
+        }
+      ]
+    }
+  ],
+  "events": [],
+  "services": [
+    {
+      "id": "corporate-gathering",
+      "nomor": "01",
+      "icon": "Users",
+      "judul": "Corporate Gathering & Outing",
+      "deskripsi": "Perencanaan acara internal perusahaan, makan malam apresiasi, hingga outing yang terarah untuk memperkuat kekompakan tim."
+    },
+    {
+      "id": "seminar-workshop",
+      "nomor": "02",
+      "icon": "Presentation",
+      "judul": "Seminar, Talkshow & Workshop",
+      "deskripsi": "Pengelolaan acara edukatif dan konferensi skala kecil hingga menengah dengan alur registrasi, pembicara, dan waktu yang disiplin."
+    },
+    {
+      "id": "festival-bazar",
+      "nomor": "03",
+      "icon": "Store",
+      "judul": "Festival, Bazar & Komunitas",
+      "deskripsi": "Penataan layout tenant, alur pengunjung, panggung hiburan, dan koordinasi operasional lapangan untuk acara publik maupun komunitas."
+    },
+    {
+      "id": "product-launching",
+      "nomor": "04",
+      "icon": "Sparkles",
+      "judul": "Product Launching & Aktivasi",
+      "deskripsi": "Merancang momen perkenalan produk atau aktivasi merek yang berkesan dengan tampilan visual bersih dan pengalaman tamu yang rapi."
+    },
+    {
+      "id": "produksi-panggung",
+      "nomor": "05",
+      "icon": "Sliders",
+      "judul": "Produksi Panggung & Audio-Visual",
+      "deskripsi": "Dukungan teknis panggung, tata suara, pencahayaan, backdrop, dan multimedia yang disiapkan melalui gladi bersih terukur."
+    },
+    {
+      "id": "manajemen-acara",
+      "nomor": "06",
+      "icon": "ClipboardCheck",
+      "judul": "Event Management & Show Calling",
+      "deskripsi": "Tim lapangan dan show director yang menjaga setiap detail rundown, koordinasi vendor, serta kenyamanan tamu di hari pelaksanaan."
+    }
+  ],
+  "testimonials": []
+}
