@@ -67,6 +67,7 @@ type GroupId = "tampilan" | "konten" | "event" | "peserta";
 interface AdminPortalProps {
   initialAuthenticated: boolean;
   usingDefaultPassword: boolean;
+  supabaseEnabled: boolean;
   initialData: CmsData;
   defaultHomeLayout: HomeSectionConfig[];
 }
@@ -91,6 +92,7 @@ const labelClass =
 export function AdminPortal({
   initialAuthenticated,
   usingDefaultPassword,
+  supabaseEnabled,
   initialData,
   defaultHomeLayout,
 }: AdminPortalProps) {
@@ -2094,24 +2096,57 @@ export function AdminPortal({
           {/* BACKUP & RESTORE */}
           {activePage === "backup" ? (
             <section className="rounded-2xl border border-ink/10 bg-white p-6 sm:p-7">
-              <h2 className="font-heading text-xl font-bold text-ink">
-                Backup &amp; Restore Konten
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="font-heading text-xl font-bold text-ink">
+                  Backup &amp; Restore Konten
+                </h2>
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold",
+                    supabaseEnabled
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                      : "border-gold/50 bg-gold-soft/60 text-gold-dark"
+                  )}
+                >
+                  <Database className="h-3.5 w-3.5" />
+                  <span>
+                    {supabaseEnabled
+                      ? "Storage Aktif: Supabase Cloud"
+                      : "Storage Aktif: File Lokal"}
+                  </span>
+                </span>
+              </div>
               <p className="mt-2 text-sm leading-relaxed text-muted">
-                Seluruh pengaturan layout, katalog, event, dan identitas
-                tersimpan di{" "}
-                <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-xs text-ink">
-                  data/cms-data.json
-                </code>
-                , data pendaftar di{" "}
-                <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-xs text-ink">
-                  data/registrations.json
-                </code>
-                , dan foto/bukti bayar di{" "}
-                <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-xs text-ink">
-                  public/uploads/
-                </code>
-                .
+                {supabaseEnabled ? (
+                  <>
+                    Seluruh pengaturan CMS, data peserta, denah matras, serta
+                    foto &amp; bukti transfer tersimpan otomatis di{" "}
+                    <strong className="text-ink">
+                      Supabase Postgres &amp; Storage
+                    </strong>{" "}
+                    (siap untuk deployment Vercel).
+                  </>
+                ) : (
+                  <>
+                    Saat ini berjalan dalam mode lokal (
+                    <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-xs text-ink">
+                      data/cms-data.json
+                    </code>{" "}
+                    &amp;{" "}
+                    <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-xs text-ink">
+                      public/uploads/
+                    </code>
+                    ). Tambahkan{" "}
+                    <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-xs text-ink">
+                      SUPABASE_URL
+                    </code>{" "}
+                    dan{" "}
+                    <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-xs text-ink">
+                      SUPABASE_SERVICE_ROLE_KEY
+                    </code>{" "}
+                    agar terhubung ke Supabase.
+                  </>
+                )}
               </p>
 
               <div className="mt-6 flex flex-wrap gap-3">

@@ -5,8 +5,100 @@ import type {
   EventRegistration,
   RegistrationPaymentStatus,
 } from "./cms-types";
+import { isSupabaseConfigured, supabaseRest } from "./supabase";
 
 const REGISTRATIONS_FILE = path.join(process.cwd(), "data", "registrations.json");
+
+interface SupabaseRegistrationRow {
+  id: string;
+  ticket_code: string;
+  event_id: string;
+  event_slug: string;
+  event_judul: string;
+  event_tanggal: string;
+  event_waktu: string;
+  event_lokasi: string;
+  package_id: string;
+  package_nama: string;
+  harga_satuan: number;
+  jumlah_tiket: number;
+  total_harga: number;
+  nama_peserta: string;
+  whatsapp: string;
+  email: string;
+  catatan: string;
+  selected_positions: string[] | null;
+  payment_status: RegistrationPaymentStatus;
+  payment_proof_url: string | null;
+  payment_proof_uploaded_at: string | null;
+  payment_note: string | null;
+  checked_in: boolean;
+  checked_in_at: string | null;
+  created_at: string;
+}
+
+function fromSupabaseRow(row: SupabaseRegistrationRow): EventRegistration {
+  return {
+    id: row.id,
+    ticketCode: row.ticket_code,
+    eventId: row.event_id,
+    eventSlug: row.event_slug,
+    eventJudul: row.event_judul,
+    eventTanggal: row.event_tanggal || "",
+    eventWaktu: row.event_waktu || "",
+    eventLokasi: row.event_lokasi || "",
+    packageId: row.package_id,
+    packageNama: row.package_nama,
+    hargaSatuan: Number(row.harga_satuan) || 0,
+    jumlahTiket: Number(row.jumlah_tiket) || 1,
+    totalHarga: Number(row.total_harga) || 0,
+    namaPeserta: row.nama_peserta,
+    whatsapp: row.whatsapp,
+    email: row.email || "",
+    catatan: row.catatan || "",
+    selectedPositions:
+      Array.isArray(row.selected_positions) && row.selected_positions.length > 0
+        ? row.selected_positions
+        : undefined,
+    paymentStatus: row.payment_status,
+    paymentProofUrl: row.payment_proof_url || undefined,
+    paymentProofUploadedAt: row.payment_proof_uploaded_at || undefined,
+    paymentNote: row.payment_note || undefined,
+    checkedIn: Boolean(row.checked_in),
+    checkedInAt: row.checked_in_at || undefined,
+    createdAt: row.created_at,
+  };
+}
+
+function toSupabaseRow(reg: EventRegistration): SupabaseRegistrationRow {
+  return {
+    id: reg.id,
+    ticket_code: reg.ticketCode,
+    event_id: reg.eventId,
+    event_slug: reg.eventSlug,
+    event_judul: reg.eventJudul,
+    event_tanggal: reg.eventTanggal,
+    event_waktu: reg.eventWaktu,
+    event_lokasi: reg.eventLokasi,
+    package_id: reg.packageId,
+    package_nama: reg.packageNama,
+    harga_satuan: reg.hargaSatuan,
+    jumlah_tiket: reg.jumlahTiket,
+    total_harga: reg.totalHarga,
+    nama_peserta: reg.namaPeserta,
+    whatsapp: reg.whatsapp,
+    email: reg.email,
+    catatan: reg.catatan,
+    selected_positions: reg.selectedPositions ?? [],
+    payment_status: reg.paymentStatus,
+    payment_proof_url: reg.paymentProofUrl ?? null,
+    payment_proof_uploaded_at: reg.paymentProofUploadedAt ?? null,
+    payment_note: reg.paymentNote ?? null,
+    checked_in: reg.checkedIn,
+    checked_in_at: reg.checkedInAt ?? null,
+    created_at: reg.createdAt,
+  };
+}
 
 /**
  * Menghasilkan kode tiket unik yang mudah dibaca, misalnya: KLR-7F9A2C.
@@ -27,11 +119,7 @@ function generateTicketCode(existingCodes: Set<string>): string {
   return `KLR-${Date.now().toString(36).toUpperCase().slice(-6)}`;
 }
 
-/**
- * Membaca seluruh data registrasi dari data/registrations.json.
- * Catatan: Layer ini dipisahkan agar mudah dipindahkan ke database (Supabase/Postgres) saat perlu.
- */
-export async function getAllRegistrations(): Promise<EventRegistration[]> {
+async function readLocalRegistrations(): Promise<EventRegistration[]> {
   try {
     const raw = await fs.readFile(REGISTRATIONS_FILE, "utf-8");
     const parsed = JSON.parse(raw) as unknown;
@@ -42,13 +130,28 @@ export async function getAllRegistrations(): Promise<EventRegistration[]> {
   }
 }
 
-async function persistRegistrations(list: EventRegistration[]): Promise<void> {
+async function persistLocalRegistrations(
+  list: EventRegistration[]
+): Promise<void> {
   await fs.mkdir(path.dirname(REGISTRATIONS_FILE), { recursive: true });
   await fs.writeFile(
     REGISTRATIONS_FILE,
     JSON.stringify(list, null, 2),
     "utf-8"
   );
+}
+
+/**
+ * Membaca seluruh data registrasi dari Supabase (jika dikonfigurasi) atau file lokal.
+ */
+export async function getAllRegistrations(): Promise<EventRegistration[]> {
+  if (isSupabaseConfigured()) {
+    const rows = await supabaseRest<SupabaseRegistrationRow[]>(
+      "event_registrations?select=*&order=created_at.desc"
+    );
+    return Array.isArray(rows) ? rows.map(fromSupabaseRow) : [];
+  }
+  return readLocalRegistrations();
 }
 
 /**
@@ -64,14 +167,6 @@ export function getSoldCountByPackage(
     counts[reg.packageId] = (counts[reg.packageId] || 0) + reg.jumlahTiket;
   }
   return counts;
-}
-
-export async function getRegistrationByCode(
-  code: string
-): Promise<EventRegistration | undefined> {
-  const normalized = code.trim().toUpperCase();
-  const list = await getAllRegistrations();
-  return list.find((item) => item.ticketCode.toUpperCase() === normalized);
 }
 
 /**
@@ -91,6 +186,23 @@ export function getOccupiedPositions(
     }
   }
   return Array.from(taken);
+}
+
+export async function getRegistrationByCode(
+  code: string
+): Promise<EventRegistration | undefined> {
+  const normalized = code.trim().toUpperCase();
+
+  if (isSupabaseConfigured()) {
+    const encoded = encodeURIComponent(normalized);
+    const rows = await supabaseRest<SupabaseRegistrationRow[]>(
+      `event_registrations?ticket_code=eq.${encoded}&select=*&limit=1`
+    );
+    return rows?.[0] ? fromSupabaseRow(rows[0]) : undefined;
+  }
+
+  const list = await readLocalRegistrations();
+  return list.find((item) => item.ticketCode.toUpperCase() === normalized);
 }
 
 export interface CreateRegistrationInput {
@@ -124,13 +236,24 @@ export async function createRegistration(
     ticketCode,
     ...input,
     totalHarga,
-    // Jika gratis (Rp 0), otomatis berstatus lunas; jika berbayar, menunggu konfirmasi bayar
     paymentStatus: totalHarga === 0 ? "lunas" : "menunggu_bayar",
     checkedIn: false,
     createdAt: new Date().toISOString(),
   };
 
-  await persistRegistrations([created, ...list]);
+  if (isSupabaseConfigured()) {
+    const inserted = await supabaseRest<SupabaseRegistrationRow[]>(
+      "event_registrations",
+      {
+        method: "POST",
+        prefer: "return=representation",
+        body: JSON.stringify(toSupabaseRow(created)),
+      }
+    );
+    return inserted?.[0] ? fromSupabaseRow(inserted[0]) : created;
+  }
+
+  await persistLocalRegistrations([created, ...list]);
   return created;
 }
 
@@ -139,7 +262,34 @@ export async function updateRegistrationByCode(
   updater: (current: EventRegistration) => EventRegistration
 ): Promise<EventRegistration | null> {
   const normalized = code.trim().toUpperCase();
-  const list = await getAllRegistrations();
+
+  if (isSupabaseConfigured()) {
+    const current = await getRegistrationByCode(normalized);
+    if (!current) return null;
+
+    const updated = updater(current);
+    const row = toSupabaseRow(updated);
+    const encoded = encodeURIComponent(normalized);
+
+    const rows = await supabaseRest<SupabaseRegistrationRow[]>(
+      `event_registrations?ticket_code=eq.${encoded}`,
+      {
+        method: "PATCH",
+        prefer: "return=representation",
+        body: JSON.stringify({
+          payment_status: row.payment_status,
+          payment_proof_url: row.payment_proof_url,
+          payment_proof_uploaded_at: row.payment_proof_uploaded_at,
+          payment_note: row.payment_note,
+          checked_in: row.checked_in,
+          checked_in_at: row.checked_in_at,
+        }),
+      }
+    );
+    return rows?.[0] ? fromSupabaseRow(rows[0]) : updated;
+  }
+
+  const list = await readLocalRegistrations();
   const index = list.findIndex(
     (item) => item.ticketCode.toUpperCase() === normalized
   );
@@ -148,18 +298,30 @@ export async function updateRegistrationByCode(
   const updated = updater(list[index]);
   const nextList = [...list];
   nextList[index] = updated;
-  await persistRegistrations(nextList);
+  await persistLocalRegistrations(nextList);
   return updated;
 }
 
 export async function deleteRegistrationByCode(code: string): Promise<boolean> {
   const normalized = code.trim().toUpperCase();
-  const list = await getAllRegistrations();
+
+  if (isSupabaseConfigured()) {
+    const existing = await getRegistrationByCode(normalized);
+    if (!existing) return false;
+    const encoded = encodeURIComponent(normalized);
+    await supabaseRest(`event_registrations?ticket_code=eq.${encoded}`, {
+      method: "DELETE",
+      prefer: "return=minimal",
+    });
+    return true;
+  }
+
+  const list = await readLocalRegistrations();
   const filtered = list.filter(
     (item) => item.ticketCode.toUpperCase() !== normalized
   );
   if (filtered.length === list.length) return false;
-  await persistRegistrations(filtered);
+  await persistLocalRegistrations(filtered);
   return true;
 }
 

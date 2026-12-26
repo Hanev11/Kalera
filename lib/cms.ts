@@ -11,6 +11,7 @@ import type {
   CmsUpcomingEvent,
   HomeSectionConfig,
 } from "./cms-types";
+import { isSupabaseConfigured, supabaseRest } from "./supabase";
 import { slugify } from "./utils";
 
 const CMS_FILE_PATH = path.join(process.cwd(), "data", "cms-data.json");
@@ -340,56 +341,79 @@ export function getDefaultCmsData(): CmsData {
   };
 }
 
+function mergeCmsData(
+  parsed: Partial<CmsData> | null | undefined,
+  defaults: CmsData
+): CmsData {
+  if (!parsed) return defaults;
+
+  return {
+    updatedAt: parsed.updatedAt ?? defaults.updatedAt,
+    site: {
+      ...defaults.site,
+      ...(parsed.site ?? {}),
+      kontak: {
+        ...defaults.site.kontak,
+        ...(parsed.site?.kontak ?? {}),
+      },
+      heroImages:
+        parsed.site?.heroImages && parsed.site.heroImages.length === 4
+          ? parsed.site.heroImages
+          : defaults.site.heroImages,
+      sosialMedia: parsed.site?.sosialMedia ?? defaults.site.sosialMedia,
+      statistik:
+        parsed.site?.statistik && parsed.site.statistik.length > 0
+          ? parsed.site.statistik
+          : defaults.site.statistik,
+    },
+    homeLayout: normalizeHomeLayout(parsed.homeLayout),
+    catalog: Array.isArray(parsed.catalog)
+      ? parsed.catalog
+      : defaults.catalog,
+    upcomingEvents: normalizeUpcomingEvents(parsed.upcomingEvents),
+    events: Array.isArray(parsed.events) ? parsed.events : defaults.events,
+    services:
+      Array.isArray(parsed.services) && parsed.services.length > 0
+        ? parsed.services
+        : defaults.services,
+    testimonials: Array.isArray(parsed.testimonials)
+      ? parsed.testimonials
+      : defaults.testimonials,
+  };
+}
+
 /**
- * Membaca data CMS aktif dari data/cms-data.json.
+ * Membaca data CMS aktif:
+ * - Jika Supabase dikonfigurasi (Vercel/produksi), membaca dari tabel `cms_store`.
+ * - Jika belum ada data di Supabase atau berjalan lokal, membaca dari `data/cms-data.json`.
  */
 export async function getCmsData(): Promise<CmsData> {
   const defaults = getDefaultCmsData();
 
+  if (isSupabaseConfigured()) {
+    try {
+      const rows = await supabaseRest<Array<{ data: Partial<CmsData> }>>(
+        "cms_store?key=eq.main&select=data&limit=1"
+      );
+      if (Array.isArray(rows) && rows.length > 0 && rows[0]?.data) {
+        return mergeCmsData(rows[0].data, defaults);
+      }
+    } catch (error) {
+      console.error("Gagal membaca cms_store dari Supabase:", error);
+    }
+  }
+
   try {
     const raw = await fs.readFile(CMS_FILE_PATH, "utf-8");
     const parsed = JSON.parse(raw) as Partial<CmsData>;
-
-    return {
-      updatedAt: parsed.updatedAt ?? defaults.updatedAt,
-      site: {
-        ...defaults.site,
-        ...(parsed.site ?? {}),
-        kontak: {
-          ...defaults.site.kontak,
-          ...(parsed.site?.kontak ?? {}),
-        },
-        heroImages:
-          parsed.site?.heroImages && parsed.site.heroImages.length === 4
-            ? parsed.site.heroImages
-            : defaults.site.heroImages,
-        sosialMedia: parsed.site?.sosialMedia ?? defaults.site.sosialMedia,
-        statistik:
-          parsed.site?.statistik && parsed.site.statistik.length > 0
-            ? parsed.site.statistik
-            : defaults.site.statistik,
-      },
-      homeLayout: normalizeHomeLayout(parsed.homeLayout),
-      catalog: Array.isArray(parsed.catalog)
-        ? parsed.catalog
-        : defaults.catalog,
-      upcomingEvents: normalizeUpcomingEvents(parsed.upcomingEvents),
-      events: Array.isArray(parsed.events) ? parsed.events : defaults.events,
-      services:
-        Array.isArray(parsed.services) && parsed.services.length > 0
-          ? parsed.services
-          : defaults.services,
-      testimonials: Array.isArray(parsed.testimonials)
-        ? parsed.testimonials
-        : defaults.testimonials,
-    };
+    return mergeCmsData(parsed, defaults);
   } catch {
     return defaults;
   }
 }
 
 /**
- * Menyimpan perubahan data CMS ke data/cms-data.json.
+ * Menyimpan perubahan data CMS ke Supabase (`cms_store`) atau file lokal `data/cms-data.json`.
  */
 export async function saveCmsData(data: CmsData): Promise<CmsData> {
   const payload: CmsData = {
@@ -398,6 +422,19 @@ export async function saveCmsData(data: CmsData): Promise<CmsData> {
     upcomingEvents: normalizeUpcomingEvents(data.upcomingEvents),
     updatedAt: new Date().toISOString(),
   };
+
+  if (isSupabaseConfigured()) {
+    await supabaseRest("cms_store?on_conflict=key", {
+      method: "POST",
+      prefer: "resolution=merge-duplicates,return=minimal",
+      body: JSON.stringify({
+        key: "main",
+        data: payload,
+        updated_at: payload.updatedAt,
+      }),
+    });
+    return payload;
+  }
 
   await fs.mkdir(path.dirname(CMS_FILE_PATH), { recursive: true });
   await fs.writeFile(CMS_FILE_PATH, JSON.stringify(payload, null, 2), "utf-8");

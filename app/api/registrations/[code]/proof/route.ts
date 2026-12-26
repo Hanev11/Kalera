@@ -6,6 +6,7 @@ import {
   getRegistrationByCode,
   updateRegistrationByCode,
 } from "@/lib/registrations";
+import { isSupabaseConfigured, uploadToSupabaseStorage } from "@/lib/supabase";
 
 const MAX_PROOF_SIZE_BYTES = 8 * 1024 * 1024; // 8 MB
 
@@ -21,8 +22,8 @@ interface RouteContext {
 }
 
 /**
- * Mengunggah bukti pembayaran dari halaman E-Ticket peserta (/tiket/[code]).
- * Status tiket otomatis berubah menjadi "menunggu_verifikasi" agar muncul di antrean admin.
+ * Mengunggah bukti pembayaran dari halaman E-Ticket peserta (/tiket/[code])
+ * ke Supabase Storage (jika aktif) atau folder lokal public/uploads/proofs/.
  */
 export async function POST(request: Request, { params }: RouteContext) {
   const { code } = await params;
@@ -73,13 +74,21 @@ export async function POST(request: Request, { params }: RouteContext) {
 
     const safeCode = existing.ticketCode.replace(/[^A-Z0-9-]/gi, "");
     const fileName = `${safeCode}-${Date.now()}${ext}`;
-    const proofsDir = path.join(process.cwd(), "public", "uploads", "proofs");
-    await fs.mkdir(proofsDir, { recursive: true });
-
     const buffer = Buffer.from(await file.arrayBuffer());
-    await fs.writeFile(path.join(proofsDir, fileName), buffer);
 
-    const proofUrl = `/uploads/proofs/${fileName}`;
+    let proofUrl: string;
+    if (isSupabaseConfigured()) {
+      proofUrl = await uploadToSupabaseStorage(
+        `proofs/${fileName}`,
+        buffer,
+        file.type
+      );
+    } else {
+      const proofsDir = path.join(process.cwd(), "public", "uploads", "proofs");
+      await fs.mkdir(proofsDir, { recursive: true });
+      await fs.writeFile(path.join(proofsDir, fileName), buffer);
+      proofUrl = `/uploads/proofs/${fileName}`;
+    }
 
     const updated = await updateRegistrationByCode(code, (current) => ({
       ...current,

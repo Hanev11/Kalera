@@ -4,6 +4,7 @@ import {
   isUsingDefaultPassword,
 } from "@/lib/admin-auth";
 import { defaultHomeLayout, getCmsData } from "@/lib/cms";
+import { isSupabaseConfigured } from "@/lib/supabase";
 import { AdminPortal } from "@/components/admin/AdminPortal";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +27,7 @@ export default async function AdminPage() {
     <AdminPortal
       initialAuthenticated={authenticated}
       usingDefaultPassword={isUsingDefaultPassword()}
+      supabaseEnabled={isSupabaseConfigured()}
       initialData={data}
       defaultHomeLayout={defaultHomeLayout}
     />

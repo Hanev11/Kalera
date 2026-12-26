@@ -2,6 +2,7 @@ import { promises as fs } from "fs";
 import path from "path";
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { isSupabaseConfigured, uploadToSupabaseStorage } from "@/lib/supabase";
 
 const MAX_FILE_SIZE_BYTES = 8 * 1024 * 1024; // 8 MB
 
@@ -15,7 +16,8 @@ const ALLOWED_MIME_EXTENSIONS: Record<string, string> = {
 };
 
 /**
- * Mengunggah file gambar dari panel /admin ke folder public/uploads/.
+ * Mengunggah file gambar dari panel /admin ke Supabase Storage (jika aktif)
+ * atau folder lokal public/uploads/.
  */
 export async function POST(request: Request) {
   const authenticated = await isAdminAuthenticated();
@@ -55,20 +57,35 @@ export async function POST(request: Request) {
       );
     }
 
-    const baseName = path
-      .basename(file.name, path.extname(file.name))
-      .toLowerCase()
-      .replace(/[^a-z0-9-_]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 40) || "gambar";
+    const baseName =
+      path
+        .basename(file.name, path.extname(file.name))
+        .toLowerCase()
+        .replace(/[^a-z0-9-_]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 40) || "gambar";
 
     const uniqueFileName = `${Date.now()}-${baseName}${extension}`;
+    const buffer = Buffer.from(await file.arrayBuffer());
+
+    if (isSupabaseConfigured()) {
+      const publicUrl = await uploadToSupabaseStorage(
+        `cms/${uniqueFileName}`,
+        buffer,
+        file.type
+      );
+
+      return NextResponse.json({
+        success: true,
+        url: publicUrl,
+        fileName: uniqueFileName,
+      });
+    }
+
     const uploadsDir = path.join(process.cwd(), "public", "uploads");
     const targetPath = path.join(uploadsDir, uniqueFileName);
-
     await fs.mkdir(uploadsDir, { recursive: true });
-    const arrayBuffer = await file.arrayBuffer();
-    await fs.writeFile(targetPath, Buffer.from(arrayBuffer));
+    await fs.writeFile(targetPath, buffer);
 
     return NextResponse.json({
       success: true,
