@@ -5,7 +5,16 @@
  */
 
 function getSupabaseConfig() {
-  const url = process.env.SUPABASE_URL?.trim().replace(/\/+$/, "") || "";
+  const rawUrl = process.env.SUPABASE_URL?.trim() || "";
+  let url = "";
+  if (rawUrl) {
+    try {
+      // Ambil origin bersih (https://xxxx.supabase.co) agar tidak dobel /rest/v1
+      url = new URL(rawUrl).origin;
+    } catch {
+      url = rawUrl.replace(/\/rest\/v1\/?$/i, "").replace(/\/+$/, "");
+    }
+  }
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || "";
   const bucket =
     process.env.SUPABASE_STORAGE_BUCKET?.trim() || "kalera-media";
